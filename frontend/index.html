@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dance Classes - Learn Dance Online</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h2>DanceStudio</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#demos">Demo Videos</a></li>
+                <li><a href="#subscription">Subscription</a></li>
+                <li><a href="pages/signup.html">Sign Up</a></li>
+                <li><a href="pages/login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h1>Learn Dance with Professional Instructors</h1>
+                <p>Access premium dance tutorials and improve your skills</p>
+                <button class="cta-btn" onclick="location.href='#demos'">Watch Demo Videos</button>
+            </div>
+        </section>
+
+        <section id="demos" class="demo-section">
+            <h2>Free Demo Videos</h2>
+            <div class="video-grid">
+                <div class="video-card">
+                    <video controls>
+                        <source src="assets/demo1.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <h3>Hip Hop Basics</h3>
+                    <p>Learn fundamental hip hop moves</p>
+                </div>
+                <div class="video-card">
+                    <video controls>
+                        <source src="assets/demo2.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <h3>Ballet Introduction</h3>
+                    <p>Basic ballet positions and movements</p>
+                </div>
+                <div class="video-card">
+                    <video controls>
+                        <source src="assets/demo3.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <h3>Contemporary Dance</h3>
+                    <p>Expressive contemporary techniques</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="subscription" class="subscription-section">
+            <h2>Get Full Access</h2>
+            <div class="pricing-cards">
+                <div class="pricing-card">
+                    <h3>Monthly</h3>
+                    <div class="price">$19.99/month</div>
+                    <ul>
+                        <li>Access to all videos</li>
+                        <li>New content weekly</li>
+                        <li>HD quality streaming</li>
+                    </ul>
+                    <button class="subscribe-btn">Subscribe Now</button>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>Yearly</h3>
+                    <div class="price">$199.99/year</div>
+                    <ul>
+                        <li>Access to all videos</li>
+                        <li>New content weekly</li>
+                        <li>HD quality streaming</li>
+                        <li>2 months free</li>
+                    </ul>
+                    <button class="subscribe-btn">Subscribe Now</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 DanceStudio. All rights reserved.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Check login status and update navigation
+        window.addEventListener('DOMContentLoaded', function() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (isLoggedIn && currentUser.role) {
+                const navMenu = document.querySelector('.nav-menu');
+                const loginLink = navMenu.querySelector('a[href="pages/login.html"]');
+                const signupLink = navMenu.querySelector('a[href="pages/signup.html"]');
+                
+                if (loginLink) {
+                    loginLink.textContent = 'Dashboard';
+                    loginLink.href = currentUser.role === 'admin' ? 'pages/admin-dashboard.html' : 'pages/student-dashboard.html';
+                }
+                
+                if (signupLink) {
+                    signupLink.textContent = 'Logout';
+                    signupLink.href = '#';
+                    signupLink.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        if (confirm('Are you sure you want to logout?')) {
+                            localStorage.removeItem('currentUser');
+                            localStorage.removeItem('isLoggedIn');
+                            location.reload();
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

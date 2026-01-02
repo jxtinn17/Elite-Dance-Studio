@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - DanceStudio</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .dashboard {
+            padding-top: 80px;
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+        .dashboard-header {
+            background: white;
+            padding: 2rem 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .dashboard-content {
+            padding: 2rem 5%;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .dashboard-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #e74c3c;
+        }
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h2>DanceStudio - Admin</h2>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <h1>Admin Dashboard</h1>
+            <p>Manage your classes, students, and content</p>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Upload Content</h3>
+                    <p>Upload new dance tutorial videos</p>
+                    <button class="cta-btn" onclick="openUploadModal()">Upload Video</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Manage Classes</h3>
+                    <p>Create and manage your dance classes</p>
+                    <button class="cta-btn" onclick="openManageClasses()">Manage Classes</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Student Management</h3>
+                    <p>View and manage enrolled students</p>
+                    <button class="cta-btn" onclick="openStudentManagement()">View Students</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Analytics</h3>
+                    <p>View detailed performance analytics</p>
+                    <button class="cta-btn" onclick="openAnalytics()">View Analytics</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Video Library</h3>
+                    <p>Manage all your uploaded videos</p>
+                    <button class="cta-btn" onclick="openVideoLibrary()">Manage Videos</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Schedule Management</h3>
+                    <p>Manage class schedules and timing</p>
+                    <button class="cta-btn" onclick="openScheduleManagement()">Manage Schedule</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Notifications</h3>
+                    <p>Send announcements to students</p>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <button class="cta-btn" onclick="openNotifications()">Send Notifications</button>
+                        <button onclick="viewSentNotifications()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; background: #f8f9fa;" title="View Sent Notifications">📤</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Revenue Tracking</h3>
+                    <p>Track earnings and subscription revenue</p>
+                    <button class="cta-btn" onclick="openRevenueTracking()">View Revenue</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Profile Settings</h3>
+                    <p>Update your instructor profile</p>
+                    <button class="cta-btn" onclick="openProfileSettings()">Edit Profile</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Check authentication on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!token || userRole !== 'instructor') {
+                window.location.href = '../index.html';
+                return;
+            }
+        });
+
+        function closeModal() {
+            const modals = document.querySelectorAll('[data-modal]');
+            modals.forEach(modal => modal.remove());
+        }
+
+        function createModal(content) {
+            closeModal();
+            const modal = document.createElement('div');
+            modal.setAttribute('data-modal', 'true');
+            modal.innerHTML = content;
+            document.body.appendChild(modal);
+            return modal;
+        }
+
+        async function openUploadModal() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 600px; width: 90%;">
+                        <h3>Upload Video</h3>
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div style="margin: 1rem 0;">
+                                <label>Title:</label><br>
+                                <input type="text" id="videoTitle" required style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Description:</label><br>
+                                <textarea id="videoDescription" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; height: 80px;"></textarea>
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Video File:</label><br>
+                                <input type="file" id="videoFile" accept="video/*" required style="width: 100%; padding: 0.5rem;">
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <button type="button" onclick="uploadVideo()" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Upload</button>
+                                <button type="button" onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                            </div>
+                        </form>
+                        <div id="uploadProgress" style="display: none; margin-top: 1rem;">
+                            <div style="background: #f0f0f0; border-radius: 10px; overflow: hidden;">
+                                <div id="progressBar" style="background: #e74c3c; height: 20px; width: 0%; transition: width 0.3s;"></div>
+                            </div>
+                            <p id="progressText">Uploading...</p>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function uploadVideo() {
+            const title = document.getElementById('videoTitle').value;
+            const description = document.getElementById('videoDescription').value;
+            const file = document.getElementById('videoFile').files[0];
+            
+            if (!title || !file) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('description', description);
+            formData.append('video', file);
+            
+            document.getElementById('uploadProgress').style.display = 'block';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/videos/upload', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Video uploaded successfully!');
+                    closeModal();
+                } else {
+                    alert('Upload failed: ' + data.message);
+                }
+            } catch (error) {
+                alert('Upload error: ' + error.message);
+            }
+        }
+
+        async function openManageClasses() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 1000px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Manage Classes</h3>
+                        <button onclick="openCreateClassModal()" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 1rem;">Create New Class</button>
+                        <div id="classesList">Loading classes...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            await loadClasses();
+        }
+
+        async function loadClasses() {
+            try {
+                const token = localStorage.getItem('token');
+                console.log('Loading classes with token:', token ? 'Present' : 'Missing');
+                
+                const response = await fetch('http://localhost:5000/api/classes', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                console.log('Classes API response:', data);
+                
+                const classesList = document.getElementById('classesList');
+                if (data.success && data.classes.length > 0) {
+                    console.log('Found', data.classes.length, 'classes');
+                    classesList.innerHTML = `
+                        <div style="display: grid; gap: 1rem;">
+                            ${data.classes.map(cls => `
+                                <div style="border: 1px solid #ddd; padding: 1rem; border-radius: 5px;">
+                                    <h4>${cls.name}</h4>
+                                    <p>${cls.description}</p>
+                                    <small>Level: ${cls.level} | Duration: ${cls.duration} min | Videos: ${cls.videos ? cls.videos.length : 0}</small>
+                                    <div style="margin-top: 0.5rem;">
+                                        <button onclick="editClass('${cls._id}')" style="background: #007bff; color: white; padding: 0.3rem 0.8rem; border: none; border-radius: 3px; cursor: pointer; margin-right: 0.5rem;">Edit</button>
+                                        <button onclick="manageClassVideos('${cls._id}', '${cls.name}')" style="background: #28a745; color: white; padding: 0.3rem 0.8rem; border: none; border-radius: 3px; cursor: pointer; margin-right: 0.5rem;">Manage Videos</button>
+                                        <button onclick="deleteClass('${cls._id}')" style="background: #dc3545; color: white; padding: 0.3rem 0.8rem; border: none; border-radius: 3px; cursor: pointer;">Delete</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    console.log('No classes found or API failed:', data);
+                    classesList.innerHTML = '<p>No classes found. Create your first class!</p>';
+                }
+            } catch (error) {
+                console.error('Error loading classes:', error);
+                document.getElementById('classesList').innerHTML = '<p>Error loading classes.</p>';
+            }
+        }
+
+        function openCreateClassModal() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%;">
+                        <h3>Create New Class</h3>
+                        <form id="createClassForm">
+                            <div style="margin: 1rem 0;">
+                                <label>Class Name:</label><br>
+                                <input type="text" id="className" required style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Description:</label><br>
+                                <textarea id="classDescription" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; height: 80px;"></textarea>
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Level:</label><br>
+                                <select id="classLevel" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                    <option value="beginner">Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Duration (minutes):</label><br>
+                                <input type="number" id="classDuration" min="1" value="60" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <button type="button" onclick="createClass()" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Create Class</button>
+                                <button type="button" onclick="openManageClasses()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function createClass() {
+            const name = document.getElementById('className').value;
+            const description = document.getElementById('classDescription').value;
+            const level = document.getElementById('classLevel').value;
+            const duration = document.getElementById('classDuration').value;
+            
+            if (!name) {
+                alert('Please enter a class name');
+                return;
+            }
+            
+            console.log('Creating class with level:', level); // Debug log
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/classes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, description, level, duration })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Class created successfully!');
+                    openManageClasses();
+                } else {
+                    alert('Failed to create class: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error creating class: ' + error.message);
+            }
+        }
+
+        async function manageClassVideos(classId, className) {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 800px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Manage Videos - ${className}</h3>
+                        <button onclick="addVideoToClass('${classId}')" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 1rem;">Add Video</button>
+                        <div id="classVideosList">Loading videos...</div>
+                        <button onclick="openManageClasses()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Back</button>
+                    </div>
+                </div>
+            `);
+            
+            await loadClassVideos(classId);
+        }
+
+        async function loadClassVideos(classId) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/classes/${classId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const videosList = document.getElementById('classVideosList');
+                if (data.success && data.class.videos && data.class.videos.length > 0) {
+                    videosList.innerHTML = `
+                        <div style="display: grid; gap: 1rem;">
+                            ${data.class.videos.map(video => `
+                                <div style="border: 1px solid #ddd; padding: 1rem; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <h4>${video.title}</h4>
+                                        <p>${video.description || 'No description'}</p>
+                                    </div>
+                                    <button onclick="removeVideoFromClass('${classId}', '${video._id}')" style="background: #dc3545; color: white; padding: 0.3rem 0.8rem; border: none; border-radius: 3px; cursor: pointer;">Remove</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    videosList.innerHTML = '<p>No videos in this class yet.</p>';
+                }
+            } catch (error) {
+                document.getElementById('classVideosList').innerHTML = '<p>Error loading videos.</p>';
+            }
+        }
+
+        async function addVideoToClass(classId) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/videos', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success && data.videos.length > 0) {
+                    const videoOptions = data.videos.map(video => 
+                        `<option value="${video._id}">${video.title}</option>`
+                    ).join('');
+                    
+                    createModal(`
+                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                            <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 400px; width: 90%;">
+                                <h3>Add Video to Class</h3>
+                                <div style="margin: 1rem 0;">
+                                    <label>Select Video:</label><br>
+                                    <select id="videoSelect" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                        <option value="">Choose a video...</option>
+                                        ${videoOptions}
+                                    </select>
+                                </div>
+                                <div style="margin: 1rem 0;">
+                                    <button onclick="confirmAddVideo('${classId}')" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Add Video</button>
+                                    <button onclick="manageClassVideos('${classId}', 'Class')" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    alert('No videos available. Please upload videos first.');
+                }
+            } catch (error) {
+                alert('Error loading videos: ' + error.message);
+            }
+        }
+
+        async function confirmAddVideo(classId) {
+            const videoId = document.getElementById('videoSelect').value;
+            if (!videoId) {
+                alert('Please select a video');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/classes/${classId}/videos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ videoId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Video added to class successfully!');
+                    manageClassVideos(classId, 'Class');
+                } else {
+                    alert('Failed to add video: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error adding video: ' + error.message);
+            }
+        }
+
+        async function removeVideoFromClass(classId, videoId) {
+            if (!confirm('Remove this video from the class?')) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/classes/${classId}/videos/${videoId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Video removed from class!');
+                    loadClassVideos(classId);
+                } else {
+                    alert('Failed to remove video: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error removing video: ' + error.message);
+            }
+        }
+
+        async function deleteClass(classId) {
+            if (!confirm('Are you sure you want to delete this class?')) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/classes/${classId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Class deleted successfully!');
+                    loadClasses();
+                } else {
+                    alert('Failed to delete class: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error deleting class: ' + error.message);
+            }
+        }
+
+        async function openStudentManagement() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 1000px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Student Management</h3>
+                        <div id="studentsList">Loading students...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            await loadStudents();
+        }
+
+        async function loadStudents() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/admin/students', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const studentsList = document.getElementById('studentsList');
+                if (data.success && data.students.length > 0) {
+                    studentsList.innerHTML = `
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f8f9fa;">
+                                    <th style="padding: 1rem; border: 1px solid #ddd; text-align: left;">Name</th>
+                                    <th style="padding: 1rem; border: 1px solid #ddd; text-align: left;">Email</th>
+                                    <th style="padding: 1rem; border: 1px solid #ddd; text-align: left;">Subscription</th>
+                                    <th style="padding: 1rem; border: 1px solid #ddd; text-align: left;">Status</th>
+                                    <th style="padding: 1rem; border: 1px solid #ddd; text-align: left;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.students.map(student => `
+                                    <tr>
+                                        <td style="padding: 1rem; border: 1px solid #ddd;">${student.name}</td>
+                                        <td style="padding: 1rem; border: 1px solid #ddd;">${student.email}</td>
+                                        <td style="padding: 1rem; border: 1px solid #ddd;">${student.subscription?.plan || 'None'}</td>
+                                        <td style="padding: 1rem; border: 1px solid #ddd;">
+                                            <span style="padding: 0.2rem 0.5rem; border-radius: 3px; background: ${student.subscription?.status === 'active' ? '#d4edda' : '#f8d7da'}; color: ${student.subscription?.status === 'active' ? '#155724' : '#721c24'};">
+                                                ${student.subscription?.status || 'inactive'}
+                                            </span>
+                                        </td>
+                                        <td style="padding: 1rem; border: 1px solid #ddd;">
+                                            <button onclick="viewStudentDetails('${student._id}')" style="background: #007bff; color: white; padding: 0.3rem 0.8rem; border: none; border-radius: 3px; cursor: pointer; margin-right: 0.5rem;">View</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    studentsList.innerHTML = '<p>No students found.</p>';
+                }
+            } catch (error) {
+                document.getElementById('studentsList').innerHTML = '<p>Error loading students.</p>';
+            }
+        }
+
+        async function viewStudentDetails(studentId) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/admin/students/${studentId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const student = data.student;
+                    createModal(`
+                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                            <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%;">
+                                <h3>Student Details</h3>
+                                <div style="margin: 1rem 0;">
+                                    <p><strong>Name:</strong> ${student.name}</p>
+                                    <p><strong>Email:</strong> ${student.email}</p>
+                                    <p><strong>Role:</strong> ${student.role}</p>
+                                    <p><strong>Joined:</strong> ${new Date(student.createdAt).toLocaleDateString()}</p>
+                                    <p><strong>Subscription Plan:</strong> ${student.subscription?.plan || 'None'}</p>
+                                    <p><strong>Subscription Status:</strong> ${student.subscription?.status || 'inactive'}</p>
+                                    ${student.subscription?.endDate ? `<p><strong>Subscription Ends:</strong> ${new Date(student.subscription.endDate).toLocaleDateString()}</p>` : ''}
+                                </div>
+                                <button onclick="openStudentManagement()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Back</button>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    alert('Error loading student details');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function openAnalytics() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 800px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Analytics Dashboard</h3>
+                        <div id="analyticsContent">Loading analytics...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            await loadAnalytics();
+        }
+
+        async function loadAnalytics() {
+            try {
+                const token = localStorage.getItem('token');
+                const [studentsRes, videosRes, classesRes] = await Promise.all([
+                    fetch('http://localhost:5000/api/admin/students', { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch('http://localhost:5000/api/videos', { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch('http://localhost:5000/api/classes', { headers: { 'Authorization': `Bearer ${token}` } })
+                ]);
+                
+                const studentsData = await studentsRes.json();
+                const videosData = await videosRes.json();
+                const classesData = await classesRes.json();
+                
+                const totalStudents = studentsData.success ? studentsData.students.length : 0;
+                const totalVideos = videosData.success ? videosData.videos.length : 0;
+                const totalClasses = classesData.success ? classesData.classes.length : 0;
+                const activeSubscriptions = studentsData.success ? 
+                    studentsData.students.filter(s => s.subscription?.status === 'active').length : 0;
+                
+                document.getElementById('analyticsContent').innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <div style="background: #e3f2fd; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                            <h2 style="margin: 0; color: #1976d2;">${totalStudents}</h2>
+                            <p style="margin: 0.5rem 0 0 0; color: #666;">Total Students</p>
+                        </div>
+                        <div style="background: #f3e5f5; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                            <h2 style="margin: 0; color: #7b1fa2;">${totalVideos}</h2>
+                            <p style="margin: 0.5rem 0 0 0; color: #666;">Total Videos</p>
+                        </div>
+                        <div style="background: #e8f5e8; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                            <h2 style="margin: 0; color: #388e3c;">${totalClasses}</h2>
+                            <p style="margin: 0.5rem 0 0 0; color: #666;">Total Classes</p>
+                        </div>
+                        <div style="background: #fff3e0; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                            <h2 style="margin: 0; color: #f57c00;">${activeSubscriptions}</h2>
+                            <p style="margin: 0.5rem 0 0 0; color: #666;">Active Subscriptions</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
+                        <h4>Quick Stats</h4>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">📊 Subscription Rate: ${totalStudents > 0 ? Math.round((activeSubscriptions / totalStudents) * 100) : 0}%</li>
+                            <li style="padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">🎥 Videos per Class: ${totalClasses > 0 ? Math.round(totalVideos / totalClasses) : 0}</li>
+                            <li style="padding: 0.5rem 0;">📈 Platform Growth: Steady</li>
+                        </ul>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('analyticsContent').innerHTML = '<p>Error loading analytics data.</p>';
+            }
+        }
+
+        async function openVideoLibrary() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 1000px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Video Library Management</h3>
+                        <div id="videoLibraryList">Loading videos...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            await loadVideoLibrary();
+        }
+
+        async function loadVideoLibrary() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/videos', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const videoList = document.getElementById('videoLibraryList');
+                if (data.success && data.videos.length > 0) {
+                    videoList.innerHTML = `
+                        <div style="display: grid; gap: 1rem;">
+                            ${data.videos.map(video => `
+                                <div style="border: 1px solid #ddd; padding: 1rem; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <h4>${video.title}</h4>
+                                        <p>${video.description || 'No description'}</p>
+                                        <small>Uploaded: ${new Date(video.createdAt).toLocaleDateString()}</small>
+                                    </div>
+                                    <div>
+                                        <button onclick="editVideo('${video._id}')" style="background: #007bff; color: white; padding: 0.3rem 0.8rem; border: none; border-radius: 3px; cursor: pointer; margin-right: 0.5rem;">Edit</button>
+                                        <button onclick="deleteVideo('${video._id}')" style="background: #dc3545; color: white; padding: 0.3rem 0.8rem; border: none; border-radius: 3px; cursor: pointer;">Delete</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    videoList.innerHTML = '<p>No videos uploaded yet. Upload your first video!</p>';
+                }
+            } catch (error) {
+                document.getElementById('videoLibraryList').innerHTML = '<p>Error loading videos.</p>';
+            }
+        }
+
+        async function editVideo(videoId) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/videos/${videoId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const video = data.video;
+                    createModal(`
+                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                            <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%;">
+                                <h3>Edit Video</h3>
+                                <div style="margin: 1rem 0;">
+                                    <label>Title:</label><br>
+                                    <input type="text" id="editVideoTitle" value="${video.title}" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                </div>
+                                <div style="margin: 1rem 0;">
+                                    <label>Description:</label><br>
+                                    <textarea id="editVideoDescription" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; height: 80px;">${video.description || ''}</textarea>
+                                </div>
+                                <div style="margin: 1rem 0;">
+                                    <button onclick="updateVideo('${videoId}')" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Update</button>
+                                    <button onclick="openVideoLibrary()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                }
+            } catch (error) {
+                alert('Error loading video details: ' + error.message);
+            }
+        }
+
+        async function updateVideo(videoId) {
+            const title = document.getElementById('editVideoTitle').value;
+            const description = document.getElementById('editVideoDescription').value;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/videos/${videoId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ title, description })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Video updated successfully!');
+                    openVideoLibrary();
+                } else {
+                    alert('Failed to update video: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error updating video: ' + error.message);
+            }
+        }
+
+        async function deleteVideo(videoId) {
+            if (!confirm('Are you sure you want to delete this video?')) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/videos/${videoId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Video deleted successfully!');
+                    loadVideoLibrary();
+                } else {
+                    alert('Failed to delete video: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error deleting video: ' + error.message);
+            }
+        }
+
+        function openScheduleManagement() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 800px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Schedule Management</h3>
+                        <button onclick="createSchedule()" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 1rem;">Create New Schedule</button>
+                        <div id="scheduleList">
+                            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin: 1rem 0;">
+                                <h4>Weekly Schedule</h4>
+                                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin-top: 1rem;">
+                                    <div style="text-align: center; font-weight: bold;">Mon</div>
+                                    <div style="text-align: center; font-weight: bold;">Tue</div>
+                                    <div style="text-align: center; font-weight: bold;">Wed</div>
+                                    <div style="text-align: center; font-weight: bold;">Thu</div>
+                                    <div style="text-align: center; font-weight: bold;">Fri</div>
+                                    <div style="text-align: center; font-weight: bold;">Sat</div>
+                                    <div style="text-align: center; font-weight: bold;">Sun</div>
+                                    <div style="background: white; padding: 0.5rem; border-radius: 3px; text-align: center; font-size: 0.8rem;">10:00 AM<br>Beginner</div>
+                                    <div style="background: white; padding: 0.5rem; border-radius: 3px; text-align: center; font-size: 0.8rem;">-</div>
+                                    <div style="background: white; padding: 0.5rem; border-radius: 3px; text-align: center; font-size: 0.8rem;">2:00 PM<br>Advanced</div>
+                                    <div style="background: white; padding: 0.5rem; border-radius: 3px; text-align: center; font-size: 0.8rem;">-</div>
+                                    <div style="background: white; padding: 0.5rem; border-radius: 3px; text-align: center; font-size: 0.8rem;">6:00 PM<br>Intermediate</div>
+                                    <div style="background: white; padding: 0.5rem; border-radius: 3px; text-align: center; font-size: 0.8rem;">11:00 AM<br>Beginner</div>
+                                    <div style="background: white; padding: 0.5rem; border-radius: 3px; text-align: center; font-size: 0.8rem;">-</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function createSchedule() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%;">
+                        <h3>Create Schedule</h3>
+                        <div style="margin: 1rem 0;">
+                            <label>Day:</label><br>
+                            <select id="scheduleDay" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday">Sunday</option>
+                            </select>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <label>Time:</label><br>
+                            <input type="time" id="scheduleTime" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <label>Class Level:</label><br>
+                            <select id="scheduleLevel" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <button onclick="saveSchedule()" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Save Schedule</button>
+                            <button onclick="openScheduleManagement()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveSchedule() {
+            const day = document.getElementById('scheduleDay').value;
+            const time = document.getElementById('scheduleTime').value;
+            const level = document.getElementById('scheduleLevel').value;
+            
+            if (!time) {
+                alert('Please select a time');
+                return;
+            }
+            
+            alert(`Schedule created: ${day} at ${time} for ${level} level`);
+            openScheduleManagement();
+        }
+
+        function openNotifications() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 600px; width: 90%;">
+                        <h3>Send Notifications</h3>
+                        <div style="margin: 1rem 0;">
+                            <label>Notification Type:</label><br>
+                            <select id="notificationType" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="announcement">General Announcement</option>
+                                <option value="class_update">Class Update</option>
+                                <option value="new_content">New Content Available</option>
+                                <option value="reminder">Class Reminder</option>
+                            </select>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <label>Subject:</label><br>
+                            <input type="text" id="notificationSubject" placeholder="Enter notification subject" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <label>Message:</label><br>
+                            <textarea id="notificationMessage" placeholder="Enter your message..." style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; height: 120px;"></textarea>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <label>Send to:</label><br>
+                            <select id="notificationTarget" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="all">All Students</option>
+                                <option value="active">Active Subscribers Only</option>
+                                <option value="beginners">Beginner Level Students</option>
+                                <option value="intermediate">Intermediate Level Students</option>
+                                <option value="advanced">Advanced Level Students</option>
+                            </select>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <button onclick="sendNotification()" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Send Notification</button>
+                            <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function sendNotification() {
+            const type = document.getElementById('notificationType').value;
+            const subject = document.getElementById('notificationSubject').value;
+            const message = document.getElementById('notificationMessage').value;
+            const target = document.getElementById('notificationTarget').value;
+            
+            if (!subject || !message) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/admin/notifications', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        type: type,
+                        subject: subject,
+                        message: message,
+                        target: target
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Notification sent to ${target}: "${subject}"`);
+                    closeModal();
+                } else {
+                    alert('Failed to send notification: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error sending notification: ' + error.message);
+            }
+        }
+
+        function openRevenueTracking() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 800px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Revenue Tracking</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                            <div style="background: #e8f5e8; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                                <h2 style="margin: 0; color: #388e3c;">$2,450</h2>
+                                <p style="margin: 0.5rem 0 0 0; color: #666;">This Month</p>
+                            </div>
+                            <div style="background: #e3f2fd; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                                <h2 style="margin: 0; color: #1976d2;">$28,900</h2>
+                                <p style="margin: 0.5rem 0 0 0; color: #666;">Total Revenue</p>
+                            </div>
+                            <div style="background: #fff3e0; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                                <h2 style="margin: 0; color: #f57c00;">145</h2>
+                                <p style="margin: 0.5rem 0 0 0; color: #666;">Active Subscribers</p>
+                            </div>
+                            <div style="background: #f3e5f5; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                                <h2 style="margin: 0; color: #7b1fa2;">$16.90</h2>
+                                <p style="margin: 0.5rem 0 0 0; color: #666;">Avg. Revenue/User</p>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem;">
+                            <h4>Monthly Revenue Breakdown</h4>
+                            <div style="display: flex; justify-content: space-between; margin: 0.5rem 0; padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                                <span>Monthly Subscriptions ($19.99)</span>
+                                <span>$1,999 (100 users)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin: 0.5rem 0; padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                                <span>Yearly Subscriptions ($199.99)</span>
+                                <span>$400 (2 users)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin: 0.5rem 0; padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                                <span>Platform Fee (10%)</span>
+                                <span style="color: #dc3545;">-$240</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin: 0.5rem 0; padding: 0.5rem 0; font-weight: bold;">
+                                <span>Net Revenue</span>
+                                <span style="color: #28a745;">$2,159</span>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
+                            <h4>Growth Metrics</h4>
+                            <p>📈 Revenue Growth: +15% from last month</p>
+                            <p>👥 New Subscribers: +23 this month</p>
+                            <p>📊 Retention Rate: 87%</p>
+                            <p>⭐ Average Rating: 4.8/5</p>
+                        </div>
+                        
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openProfileSettings() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 600px; width: 90%;">
+                        <h3>Instructor Profile Settings</h3>
+                        <form onsubmit="updateInstructorProfile(event)">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <label>Full Name:</label><br>
+                                    <input type="text" id="instructorName" placeholder="Your full name" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                </div>
+                                <div>
+                                    <label>Email:</label><br>
+                                    <input type="email" id="instructorEmail" placeholder="your@email.com" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                </div>
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Specialization:</label><br>
+                                <select id="instructorSpecialization" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                                    <option value="Ballet">Ballet</option>
+                                    <option value="Hip Hop">Hip Hop</option>
+                                    <option value="Contemporary">Contemporary</option>
+                                    <option value="Jazz">Jazz</option>
+                                    <option value="Latin">Latin</option>
+                                    <option value="Ballroom">Ballroom</option>
+                                    <option value="Street Dance">Street Dance</option>
+                                </select>
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Years of Experience:</label><br>
+                                <input type="number" id="instructorExperience" min="1" max="50" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Bio:</label><br>
+                                <textarea id="instructorBio" placeholder="Tell students about yourself..." style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; height: 100px;"></textarea>
+                            </div>
+                            <div style="margin: 1rem 0;">
+                                <label>Hourly Rate ($):</label><br>
+                                <input type="number" id="instructorRate" min="10" max="200" step="5" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin: 1rem 0;">
+                                <h4>Account Statistics</h4>
+                                <p><strong>Member Since:</strong> January 2024</p>
+                                <p><strong>Total Students:</strong> 145</p>
+                                <p><strong>Classes Created:</strong> 12</p>
+                                <p><strong>Videos Uploaded:</strong> 48</p>
+                                <p><strong>Rating:</strong> ⭐⭐⭐⭐⭐ (4.8/5)</p>
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                <button type="submit" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Update Profile</button>
+                                <button type="button" onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `);
+        }
+
+        function updateInstructorProfile(event) {
+            event.preventDefault();
+            const name = document.getElementById('instructorName').value;
+            const email = document.getElementById('instructorEmail').value;
+            const specialization = document.getElementById('instructorSpecialization').value;
+            const experience = document.getElementById('instructorExperience').value;
+            const bio = document.getElementById('instructorBio').value;
+            const rate = document.getElementById('instructorRate').value;
+            
+            alert('Instructor profile updated successfully!');
+            closeModal();
+        }
+
+        async function viewSentNotifications() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>📤 Sent Notifications</h3>
+                        <div id="sentNotificationsList">Loading notifications...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            await loadSentNotifications();
+        }
+        
+        async function loadSentNotifications() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/admin/notifications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const notificationsList = document.getElementById('sentNotificationsList');
+                if (data.success && data.notifications && data.notifications.length > 0) {
+                    notificationsList.innerHTML = `
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            ${data.notifications.map(notification => {
+                                const typeColors = {
+                                    'new_content': { bg: '#e8f5e8', border: '#28a745', text: '#28a745', icon: '🎉' },
+                                    'class_update': { bg: '#d1ecf1', border: '#17a2b8', text: '#0c5460', icon: '📚' },
+                                    'reminder': { bg: '#fff3cd', border: '#ffc107', text: '#856404', icon: '⏰' },
+                                    'announcement': { bg: '#f8d7da', border: '#dc3545', text: '#721c24', icon: '🎯' }
+                                };
+                                const style = typeColors[notification.type] || typeColors['announcement'];
+                                const senderName = notification.sender?.name || 'System';
+                                
+                                return `
+                                    <div style="background: ${style.bg}; padding: 1rem; border-radius: 8px; border-left: 4px solid ${style.border};">
+                                        <h4 style="margin: 0 0 0.5rem 0; color: ${style.text};">${style.icon} ${notification.subject}</h4>
+                                        <p style="margin: 0 0 0.5rem 0;">${notification.message}</p>
+                                        <small style="color: #666;">From: ${senderName} | Target: ${notification.target} | ${new Date(notification.createdAt).toLocaleDateString()}</small>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else {
+                    notificationsList.innerHTML = '<div style="text-align: center; padding: 2rem; color: #666;">No notifications sent yet.</div>';
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                document.getElementById('sentNotificationsList').innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc3545;">Error loading notifications</div>';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                window.location.href = '../index.html';
+            }
+        }
+    </script>
+</body>
+</html>

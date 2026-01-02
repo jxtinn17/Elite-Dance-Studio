@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - DanceStudio</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .dashboard {
+            padding-top: 80px;
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 2rem 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard-content {
+            padding: 2rem 5%;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .dashboard-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            float: right;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: #2c3e50;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .video-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .video-thumbnail {
+            height: 150px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 2rem;
+        }
+        
+        .video-info {
+            padding: 1rem;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #e74c3c;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h2>DanceStudio - Student</h2>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <h1>Welcome to Your Dashboard</h1>
+            <p>Access your dance classes and track your progress</p>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="enrolledClasses">0</div>
+                    <div>Enrolled Classes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedVideos">0</div>
+                    <div>Videos Watched</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProgress">0%</div>
+                    <div>Overall Progress</div>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>My Classes</h3>
+                    <p>View and access your enrolled dance classes</p>
+                    <button class="cta-btn" onclick="openMyClasses()">View Classes</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Video Library</h3>
+                    <p>Browse all available dance tutorials</p>
+                    <button class="cta-btn" onclick="openVideoLibrary()">Browse Videos</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Progress Tracker</h3>
+                    <p>Track your learning progress and achievements</p>
+                    <button class="cta-btn" onclick="openProgressTracker()">View Progress</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Subscription</h3>
+                    <p>Manage your subscription plan and billing</p>
+                    <button class="cta-btn" onclick="openSubscription()">Manage Plan</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Notifications</h3>
+                    <p>View announcements and updates from instructors</p>
+                    <button class="cta-btn" onclick="openNotifications()">View Notifications</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Favorites</h3>
+                    <p>Your bookmarked videos and classes</p>
+                    <button class="cta-btn" onclick="openFavorites()">View Favorites</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Profile Settings</h3>
+                    <p>Update your profile and preferences</p>
+                    <button class="cta-btn" onclick="openProfileSettings()">Edit Profile</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Modal management functions
+        function closeModal() {
+            const modals = document.querySelectorAll('[data-modal]');
+            modals.forEach(modal => modal.remove());
+        }
+
+        function createModal(content) {
+            closeModal(); // Close any existing modals first
+            const modal = document.createElement('div');
+            modal.setAttribute('data-modal', 'true');
+            modal.innerHTML = content;
+            document.body.appendChild(modal);
+            return modal;
+        }
+
+        let currentUser = null;
+        let watchedVideos = JSON.parse(localStorage.getItem('watchedVideos') || '[]');
+        let favoriteVideos = JSON.parse(localStorage.getItem('favoriteVideos') || '[]');
+
+        // Check authentication on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!token || userRole !== 'student') {
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (!isLoggedIn || !token) {
+                alert('Please login to access this page');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Verify token with backend
+            fetch('http://localhost:5000/api/auth/verify', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success || (data.user.role !== 'student' && data.user.role !== 'user')) {
+                    alert('Access denied. Student access required.');
+                    localStorage.clear();
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                currentUser = data.user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Display user name
+                const welcomeText = document.querySelector('.dashboard-header h1');
+                if (welcomeText) {
+                    welcomeText.textContent = `Welcome back, ${currentUser.name}!`;
+                }
+                
+                loadStudentStats();
+            })
+            .catch(error => {
+                console.error('Auth verification failed:', error);
+                alert('Session expired. Please login again.');
+                localStorage.clear();
+                window.location.href = 'login.html';
+            });
+        });
+
+        async function loadStudentStats() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/videos', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const totalVideos = data.videos.length;
+                    const completedCount = watchedVideos.length;
+                    const progress = totalVideos > 0 ? Math.round((completedCount / totalVideos) * 100) : 0;
+                    
+                    document.getElementById('enrolledClasses').textContent = totalVideos;
+                    document.getElementById('completedVideos').textContent = completedCount;
+                    document.getElementById('totalProgress').textContent = progress + '%';
+                } else {
+                    document.getElementById('enrolledClasses').textContent = '0';
+                    document.getElementById('completedVideos').textContent = '0';
+                    document.getElementById('totalProgress').textContent = '0%';
+                }
+            } catch (error) {
+                console.error('Error loading student stats:', error);
+                document.getElementById('enrolledClasses').textContent = '0';
+                document.getElementById('completedVideos').textContent = '0';
+                document.getElementById('totalProgress').textContent = '0%';
+            }
+        }
+
+        async function openClassVideos(classId, className) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`http://localhost:5000/api/classes/${classId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success && data.class.videos && data.class.videos.length > 0) {
+                    // Get video details
+                    const videosResponse = await fetch('http://localhost:5000/api/videos', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const videosData = await videosResponse.json();
+                    
+                    const classVideos = videosData.videos.filter(video => 
+                        data.class.videos.includes(video._id)
+                    );
+                    
+                    createModal(`
+                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                            <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 1000px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                                <h3>${className} - Videos</h3>
+                                <div class="video-grid">
+                                    ${classVideos.map(video => {
+                                        const isWatched = watchedVideos.includes(video._id);
+                                        return `
+                                            <div class="video-card">
+                                                <div class="video-thumbnail">🎥</div>
+                                                <div class="video-info">
+                                                    <h4>${video.title} ${isWatched ? '✅' : ''}</h4>
+                                                    <p>${video.description || 'No description'}</p>
+                                                    <button onclick="watchVideo('${video._id}')" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 0.5rem;">Watch Now</button>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    alert('No videos in this class yet.');
+                }
+            } catch (error) {
+                alert('Error loading class videos: ' + error.message);
+            }
+        }
+
+        async function openMyClasses() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 1000px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>My Classes</h3>
+                        <div id="myClassesList">Loading classes...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/classes', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const classesList = document.getElementById('myClassesList');
+                if (data.success && data.classes && data.classes.length > 0) {
+                    classesList.innerHTML = `
+                        <div class="video-grid">
+                            ${data.classes.map(cls => `
+                                <div class="video-card">
+                                    <div class="video-thumbnail">📚</div>
+                                    <div class="video-info">
+                                        <h4>${cls.name}</h4>
+                                        <p>${cls.description}</p>
+                                        <small>Level: ${cls.level} | Duration: ${cls.duration} min | Videos: ${cls.videos ? cls.videos.length : 0}</small>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 0%"></div>
+                                        </div>
+                                        <small>0% complete</small><br>
+                                        <button onclick="openClassVideos('${cls._id}', '${cls.name}')" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 0.5rem;">View Videos</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    classesList.innerHTML = '<div style="text-align: center; padding: 2rem; color: #666;">No classes available yet.</div>';
+                }
+            } catch (error) {
+                document.getElementById('myClassesList').innerHTML = '<div style="text-align: center; padding: 2rem; color: #dc3545;">Error loading classes</div>';
+            }
+        }
+
+        async function openVideoLibrary() {
+            const modal = createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 1000px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>Video Library</h3>
+                        <div id="videoLibrary">Loading videos...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/videos', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const videoLibrary = document.getElementById('videoLibrary');
+                if (data.success && data.videos.length > 0) {
+                    videoLibrary.innerHTML = `
+                        <div class="video-grid">
+                            ${data.videos.map(video => {
+                                const isWatched = watchedVideos.includes(video._id);
+                                const isFavorite = favoriteVideos.includes(video._id);
+                                return `
+                                    <div class="video-card">
+                                        <div class="video-thumbnail">🎥</div>
+                                        <div class="video-info">
+                                            <h4>${video.title} ${isWatched ? '✅' : ''}</h4>
+                                            <p>${video.description || 'No description'}</p>
+                                            <div style="margin-top: 0.5rem;">
+                                                <button onclick="watchVideo('${video._id}')" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Watch Now</button>
+                                                <button onclick="event.stopPropagation(); toggleFavorite('${video._id}')" style="background: ${isFavorite ? '#ffc107' : '#6c757d'}; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">${isFavorite ? '⭐' : '☆'}</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else {
+                    videoLibrary.innerHTML = '<p>No videos available yet.</p>';
+                }
+            } catch (error) {
+                document.getElementById('videoLibrary').innerHTML = '<p>Error loading videos.</p>';
+            }
+        }
+
+        function openProgressTracker() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 600px; width: 90%;">
+                        <h3>Progress Tracker</h3>
+                        <div style="margin: 1rem 0;">
+                            <h4>Learning Statistics</h4>
+                            <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin: 0.5rem 0;">
+                                <p><strong>Videos Watched:</strong> ${watchedVideos.length}</p>
+                                <p><strong>Favorite Videos:</strong> ${favoriteVideos.length}</p>
+                                <p><strong>Total Watch Time:</strong> ${watchedVideos.length * 15} minutes</p>
+                            </div>
+                            <h4>Recent Activity</h4>
+                            <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px;">
+                                ${watchedVideos.length > 0 ? 
+                                    watchedVideos.slice(-3).map(() => `<p>• Completed video session</p>`).join('') :
+                                    '<p>No recent activity. Start watching videos to track your progress!</p>'
+                                }
+                            </div>
+                        </div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Close</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openSubscription() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%;">
+                        <h3>Subscription Management</h3>
+                        <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin: 1rem 0;">
+                            <h4>Current Plan: ${currentUser?.subscription?.plan || 'Free'}</h4>
+                            <p>Status: ${currentUser?.subscription?.isActive ? 'Active' : 'Inactive'}</p>
+                            <p>Member since: ${new Date(currentUser?.createdAt || Date.now()).toLocaleDateString()}</p>
+                            ${currentUser?.subscription?.isActive ? 
+                                `<p>Next billing: ${new Date(Date.now() + 30*24*60*60*1000).toLocaleDateString()}</p>
+                                <p>Amount: $19.99/month</p>` : 
+                                '<p>Upgrade to access premium content!</p>'
+                            }
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            ${!currentUser?.subscription?.isActive ? 
+                                '<button onclick="upgradePlan()" style="background: #28a745; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Upgrade to Premium</button>' :
+                                '<button onclick="manageBilling()" style="background: #007bff; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Manage Billing</button>'
+                            }
+                            <button onclick="viewPlans()" style="background: #6c757d; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">View All Plans</button>
+                        </div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function openNotifications() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>📢 Notifications</h3>
+                        <div id="notificationsList">Loading notifications...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            loadNotifications();
+        }
+
+        async function loadNotifications() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/admin/notifications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayNotifications(data.notifications);
+                } else {
+                    displayNotifications([]);
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                displayNotifications([]);
+            }
+        }
+        
+        function displayNotifications(notifications) {
+            const notificationsList = document.getElementById('notificationsList');
+            
+            if (notifications.length > 0) {
+                notificationsList.innerHTML = `
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        ${notifications.map(notification => {
+                            const typeColors = {
+                                'new_content': { bg: '#e8f5e8', border: '#28a745', text: '#28a745', icon: '🎉' },
+                                'class_update': { bg: '#d1ecf1', border: '#17a2b8', text: '#0c5460', icon: '📚' },
+                                'reminder': { bg: '#fff3cd', border: '#ffc107', text: '#856404', icon: '⏰' },
+                                'announcement': { bg: '#f8d7da', border: '#dc3545', text: '#721c24', icon: '🎯' }
+                            };
+                            const style = typeColors[notification.type] || typeColors['announcement'];
+                            const isNew = new Date(notification.createdAt) > new Date(Date.now() - 24*60*60*1000);
+                            const senderName = notification.sender?.name || 'System';
+                            
+                            return `
+                                <div style="background: ${style.bg}; padding: 1rem; border-radius: 8px; border-left: 4px solid ${style.border};">
+                                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                                        <div>
+                                            <h4 style="margin: 0 0 0.5rem 0; color: ${style.text};">${style.icon} ${notification.subject}</h4>
+                                            <p style="margin: 0 0 0.5rem 0;">${notification.message}</p>
+                                            <small style="color: #666;">From: ${senderName} | Target: ${notification.target} | ${new Date(notification.createdAt).toLocaleDateString()}</small>
+                                        </div>
+                                        ${isNew ? '<span style="background: #28a745; color: white; padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.8rem;">New</span>' : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                notificationsList.innerHTML = '<div style="text-align: center; padding: 2rem; color: #666;">No notifications sent yet.</div>';
+            }
+        }
+
+        function openFavorites() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 800px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3>My Favorites ⭐</h3>
+                        <div id="favoritesList">Loading favorites...</div>
+                        <button onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-top: 1rem;">Close</button>
+                    </div>
+                </div>
+            `);
+            
+            loadFavorites();
+        }
+
+        async function loadFavorites() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/videos', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const favoritesList = document.getElementById('favoritesList');
+                if (data.success && favoriteVideos.length > 0) {
+                    const favoriteVideoData = data.videos.filter(video => favoriteVideos.includes(video._id));
+                    favoritesList.innerHTML = `
+                        <div class="video-grid">
+                            ${favoriteVideoData.map(video => `
+                                <div class="video-card">
+                                    <div class="video-thumbnail">⭐</div>
+                                    <div class="video-info">
+                                        <h4>${video.title}</h4>
+                                        <p>${video.description || 'No description'}</p>
+                                        <div style="margin-top: 0.5rem;">
+                                            <button onclick="watchVideo('${video._id}')" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin-right: 0.5rem;">Watch</button>
+                                            <button onclick="toggleFavorite('${video._id}'); loadFavorites();" style="background: #dc3545; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Remove</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    favoritesList.innerHTML = `
+                        <div style="text-align: center; padding: 2rem; color: #666;">
+                            <p>No favorite videos yet.</p>
+                            <p>Add videos to favorites from the Video Library!</p>
+                            <button onclick="closeModal(); openVideoLibrary();" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Browse Videos</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('favoritesList').innerHTML = '<p>Error loading favorites.</p>';
+            }
+        }
+
+        function openProfileSettings() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%;">
+                        <h3>Profile Settings</h3>
+                        <form onsubmit="updateProfile(event)">
+                            <input type="text" id="profileName" placeholder="Full Name" value="${currentUser?.name || ''}" required style="width: 100%; padding: 0.5rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 5px;">
+                            <input type="email" id="profileEmail" placeholder="Email" value="${currentUser?.email || ''}" required style="width: 100%; padding: 0.5rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 5px;">
+                            <input type="tel" id="profilePhone" placeholder="Phone Number" style="width: 100%; padding: 0.5rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 5px;">
+                            <textarea id="profileBio" placeholder="About Me" style="width: 100%; padding: 0.5rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 5px; height: 80px;"></textarea>
+                            <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin: 1rem 0;">
+                                <h4>Account Info</h4>
+                                <p><strong>Role:</strong> ${currentUser?.role || 'Student'}</p>
+                                <p><strong>Member Since:</strong> ${new Date(currentUser?.createdAt || Date.now()).toLocaleDateString()}</p>
+                                <p><strong>Last Login:</strong> ${new Date(currentUser?.lastLogin || Date.now()).toLocaleDateString()}</p>
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                <button type="submit" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Update Profile</button>
+                                <button type="button" onclick="closeModal()" style="background: #ccc; color: black; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `);
+        }
+
+        function watchVideo(videoId) {
+            // Close any existing modals
+            closeModal();
+            
+            // Add to watched videos
+            if (!watchedVideos.includes(videoId)) {
+                watchedVideos.push(videoId);
+                localStorage.setItem('watchedVideos', JSON.stringify(watchedVideos));
+                loadStudentStats(); // Update stats
+            }
+            
+            const videoModal = createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: black; border-radius: 10px; max-width: 90%; max-height: 90%; position: relative;">
+                        <button onclick="closeModal()" style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.8); border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; z-index: 1001;">×</button>
+                        <video controls autoplay style="width: 100%; height: auto; max-height: 80vh; border-radius: 10px;" onended="markVideoCompleted('${videoId}')">
+                            <source src="http://localhost:5000/api/videos/${videoId}/stream" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                </div>
+            `);
+        }
+
+        function markVideoCompleted(videoId) {
+            if (!watchedVideos.includes(videoId)) {
+                watchedVideos.push(videoId);
+                localStorage.setItem('watchedVideos', JSON.stringify(watchedVideos));
+                loadStudentStats();
+            }
+        }
+
+        function toggleFavorite(videoId) {
+            if (favoriteVideos.includes(videoId)) {
+                favoriteVideos = favoriteVideos.filter(id => id !== videoId);
+            } else {
+                favoriteVideos.push(videoId);
+            }
+            localStorage.setItem('favoriteVideos', JSON.stringify(favoriteVideos));
+            
+            // Refresh the current modal if it's video library
+            const videoLibrary = document.getElementById('videoLibrary');
+            if (videoLibrary) {
+                openVideoLibrary();
+            }
+        }
+
+        function updateProfile(event) {
+            event.preventDefault();
+            const name = document.getElementById('profileName').value;
+            const email = document.getElementById('profileEmail').value;
+            
+            // Update local user data
+            currentUser.name = name;
+            currentUser.email = email;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // Update welcome message
+            document.querySelector('.dashboard-header h1').textContent = `Welcome back, ${name}!`;
+            
+            alert('Profile updated successfully!');
+            closeModal();
+        }
+
+        function upgradePlan() {
+            window.location.href = '../index.html#subscription';
+        }
+
+        async function manageBilling() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:5000/api/subscription/manage', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Billing management updated successfully!');
+                } else {
+                    alert('Error managing billing: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error managing billing: ' + error.message);
+            }
+        }
+
+        function viewPlans() {
+            window.location.href = '../index.html#subscription';
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                window.location.href = '../index.html';
+            }
+        }
+    </script>
+    <script src="../js/main.js"></script>
+</body>
+</html>

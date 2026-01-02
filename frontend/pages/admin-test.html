@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Test</title>
+</head>
+<body>
+    <h1>Admin Test</h1>
+    <button onclick="testModal()">Test Modal</button>
+    
+    <script>
+        function closeModal() {
+            const modals = document.querySelectorAll('[data-modal]');
+            modals.forEach(modal => modal.remove());
+        }
+
+        function createModal(content) {
+            closeModal();
+            const modal = document.createElement('div');
+            modal.setAttribute('data-modal', 'true');
+            modal.innerHTML = content;
+            document.body.appendChild(modal);
+            return modal;
+        }
+
+        function testModal() {
+            createModal(`
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 2rem; border-radius: 10px;">
+                        <h3>Test Modal</h3>
+                        <p>This is a test modal</p>
+                        <button onclick="closeModal()">Close</button>
+                    </div>
+                </div>
+            `);
+        }
+    </script>
+</body>
+</html>

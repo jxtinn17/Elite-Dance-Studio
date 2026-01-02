@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - DanceStudio</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .signup-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2c3e50, #e74c3c);
+            padding: 2rem;
+        }
+        
+        .signup-form {
+            background: white;
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .signup-form h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .user-type-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .user-type-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-type-option.selected {
+            border-color: #e74c3c;
+            background: #f8f9fa;
+        }
+        
+        .user-type-option h4 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .user-type-option p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .admin-fields {
+            display: none;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .admin-fields.show {
+            display: block;
+        }
+        
+        .signup-btn {
+            width: 100%;
+            background: #e74c3c;
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .signup-btn:hover {
+            background: #c0392b;
+        }
+        
+        .form-links {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .form-links a {
+            color: #e74c3c;
+            text-decoration: none;
+            margin: 0 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+        <form class="signup-form" id="signupForm">
+            <h2>Join DanceStudio</h2>
+            
+            <div class="form-group">
+                <label>Account Type:</label>
+                <div class="user-type-selector">
+                    <div class="user-type-option selected" data-type="user">
+                        <h4>Student</h4>
+                        <p>Learn dance with our tutorials</p>
+                    </div>
+                    <div class="user-type-option" data-type="admin">
+                        <h4>Instructor</h4>
+                        <p>Teach and manage content</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="fullName">Full Name:</label>
+                <input type="text" id="fullName" name="fullName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password:</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+            </div>
+            
+            <div class="admin-fields" id="adminFields">
+                <h4 style="margin-bottom: 1rem; color: #2c3e50;">Instructor Information</h4>
+                <div class="form-group">
+                    <label for="experience">Years of Experience:</label>
+                    <select id="experience" name="experience">
+                        <option value="">Select experience</option>
+                        <option value="1-2">1-2 years</option>
+                        <option value="3-5">3-5 years</option>
+                        <option value="5-10">5-10 years</option>
+                        <option value="10+">10+ years</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="specialization">Dance Specialization:</label>
+                    <input type="text" id="specialization" name="specialization" placeholder="e.g., Hip Hop, Ballet, Contemporary">
+                </div>
+                <div class="form-group">
+                    <label for="certification">Certification/Credentials:</label>
+                    <input type="text" id="certification" name="certification" placeholder="Optional">
+                </div>
+            </div>
+            
+            <input type="hidden" id="userType" name="userType" value="user">
+            
+            <button type="submit" class="signup-btn">Create Account</button>
+            
+            <div class="form-links">
+                <a href="login.html">Already have an account? Login</a>
+                <a href="../index.html">← Back to Home</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Form validation functions
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function showError(message) {
+            const existingError = document.querySelector('.error-message');
+            if (existingError) existingError.remove();
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.style.cssText = 'color: #e74c3c; text-align: center; margin: 1rem 0; padding: 0.5rem; background: #ffeaea; border-radius: 5px;';
+            errorDiv.textContent = message;
+            
+            const form = document.getElementById('signupForm');
+            form.insertBefore(errorDiv, form.firstChild);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.style.cssText = 'color: #27ae60; text-align: center; margin: 1rem 0; padding: 0.5rem; background: #eafaf1; border-radius: 5px;';
+            successDiv.textContent = message;
+            
+            const form = document.getElementById('signupForm');
+            form.insertBefore(successDiv, form.firstChild);
+        }
+
+        // User type selection
+        document.querySelectorAll('.user-type-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.user-type-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                const userType = this.dataset.type;
+                document.getElementById('userType').value = userType;
+                
+                const adminFields = document.getElementById('adminFields');
+                if (userType === 'admin') {
+                    adminFields.classList.add('show');
+                } else {
+                    adminFields.classList.remove('show');
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const userType = document.getElementById('userType').value;
+            
+            // Form validation
+            if (!fullName) {
+                showError('Full name is required');
+                return;
+            }
+            
+            if (fullName.length < 2) {
+                showError('Full name must be at least 2 characters long');
+                return;
+            }
+            
+            if (!email) {
+                showError('Email is required');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showError('Please enter a valid email address');
+                return;
+            }
+            
+            if (!password) {
+                showError('Password is required');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters long');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('Passwords do not match!');
+                return;
+            }
+            
+            // Additional validation for instructors
+            if (userType === 'admin') {
+                const experience = document.getElementById('experience').value;
+                const specialization = document.getElementById('specialization').value.trim();
+                
+                if (!experience) {
+                    showError('Please select your years of experience');
+                    return;
+                }
+                
+                if (!specialization) {
+                    showError('Please enter your dance specialization');
+                    return;
+                }
+            }
+            
+            // Backend signup API call
+            const signupData = {
+                name: fullName,
+                email: email,
+                password: password,
+                role: userType === 'admin' ? 'instructor' : 'student'
+            };
+            
+            // Add instructor-specific data
+            if (userType === 'admin') {
+                signupData.experience = document.getElementById('experience').value;
+                signupData.specialization = document.getElementById('specialization').value.trim();
+            }
+            
+            fetch('http://localhost:5000/api/auth/signup', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(signupData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showSuccess(data.message || 'Account created successfully!');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    showError(data.message || 'Signup failed');
+                }
+            })
+            .catch(error => {
+                console.error('Signup error:', error);
+                showError('Signup failed. Please check your connection and ensure backend is running.');
+            });
+        });
+    </script>
+</body>
+</html>
